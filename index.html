@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Etiquetas PDF</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 12px; padding: 20px; }
+    input, select { width: 350px; padding: 5px; margin: 5px 0; }
+    label { font-weight: bold; display: block; margin-top: 10px; }
+    button { padding: 10px 20px; margin-top: 20px; }
+
+    .etiqueta-preview {
+      position: absolute;
+      top: -9999px;
+      left: -9999px;
+      width: 700px;
+      background: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      padding: 10px;
+      border: 1px solid #ccc;
+    }
+
+    .etiqueta-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .etiqueta-table td {
+      border: 0.5px solid black;
+      padding: 4px;
+    }
+
+    .barcode {
+      margin-top: 5px;
+    }
+
+    .ncaixa {
+      font-size: 50px;
+      text-align: center;
+    }
+    footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #f2f2f2;
+    text-align: center;
+    padding: 10px;
+    box-shadow: 0 -1px 5px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Gerador de Etiquetas em PDF</h2>
+
+  <label>Centro de Distribuição (Destino):</label>
+  <select id="cd" required>
+    <option value="">[Selecione uma opção]</option>
+    <option value="Amazon CD: GRU5 <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 15436940000367 <br/> IE: 241099810118 <br/> Condomínio Prologis 3: Av. Antonio Candido <br/>Machado 3100 Andar 5, 07776415 - Cajamar">GRU5</option>
+    <option value="Amazon CD: XBRA <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 15436940000448 <br/> IE: 241118709114 <br/> Condomínio Prologis 2: Av. Dr. João Abdalla 260 <br/> 07776700 - Cajamar - Bloco 400">XBRA</option>
+    <option value="Amazon CD: XBRB <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 15436940000529 <br/> IE: 0842859-07 <br/> Rodovia BR-101 Sul, nº 3791Bloco C, Galpão 5, Sala A <br/> 54.503-010 - Cabo de Santo Agostinho - PE">XBRB</option>
+    <option value="Amazon CD: XBRT <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 15436940000871 <br/> IE: 241134643114 <br/> Via de Acesso Norte KM 38, 420 – Mezanino do Galpão 07 <br/> Gleba A Bloco 07 CEP 07789-100 Cajamar – São Paulo">XBRT</option>
+    <option value="Amazon CD: XBRZ <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 15436940000286 <br/> IE: 241115791117 <br/> Avenida Doutor Antonio Joao Abadalla, 260 - Galpão 300 <br/> Condomínio Prologis 2 CEP 07776-700 Cajamar, São Paulo">XBRZ</option>
+    <option value="Amazon CD: CNF1 <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 15436940000952 <br/> IE: 002668590054 <br/> Avenida Juiz Marco Tulio Isaac #7000 <br/> CEP 32670 - 250, Betim - Minas Gerais">CNF1</option>
+    <option value="Amazon CD: BSB1 <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 15436940001096 <br/> IE: 0774927400365 <br/> Rodovia DF, #290, KM 1.2 Lote 13,14,15, 16 e 17 - <br/> CEP 72501 - 100, Fazenda Santa Maria Brasilia - Distrito Federal">BSB1</option>
+    <option value="Amazon CD: POA1 <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 15436940001177 <br/> IE: 3820025709 <br/> Rua da Pedreira, #64, Pavilhão 05 <br/> CEP 92480 - 000, Nova Santa Rita - Rio Grande do Sul">POA1</option>
+    <option value="Amazon CD: GIG1 <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 15436940001410 <br/> IE: 11821987 <br/> Av Arthur Antonio Sendas, S/N Área 6A <br/> CEP 25585-021, São João de Meriti, RJ Parque Analândia">GIG1</option>
+    <option value="Amazon CD: REC1 <br/> Amazon Servicos de Varejo do Brasil Ltda <br/> CNPJ: 1543694000150 <br/> IE: 0920380-00 <br/> Rodovia BR 101 SUL, nº 9415, galpão B. <br/> CEP 54503-010, Distrito Industrial Santo Estêvão, Cabo de Santo">REC1</option>
+  </select>
+
+  <label>Endereço do Fornecedor (Origem):</label>
+  <input type="text" id="origem1" placeholder="Rua / Número">
+  <input type="text" id="origem2" placeholder="Cidade - UF, CEP">
+
+  <label>Pedido de Compra:</label>
+  <input type="text" id="pedido" maxlength="10" placeholder="Ex: 5A4IUB3Y">
+
+  <label>Chave da NFe:</label>
+  <input type="text" id="nfe" maxlength="44" placeholder="Ex: 4319117337...">
+
+  <label>Número de Caixas:</label>
+  <input type="number" id="caixas" min="1" value="1">
+
+  <button id="gerarBtn" type="button">Gerar PDF de Etiquetas</button>
+  <button id="pararBtn" type="button" style="display:none; margin-left:10px">Parar Geração</button>
+
+  <div id="etiqueta" class="etiqueta-preview">
+    <table class="etiqueta-table">
+      <tr>
+        <td style="font-size: 14px;">Endereço de destino:</td>
+        <td style="font-size: 14px;">Endereço do fornecedor:</td>
+      </tr>
+      <tr>
+        <td style="font-size: 11px;" id="cdTexto"></td>
+        <td style="font-size: 11px;" id="origemTexto"></td>
+      </tr>
+      <tr>
+        <td style="font-size: 14px;">Pedido de compra:</td>
+        <td style="font-size: 14px;">Número de caixas:</td>
+      </tr>
+      <tr>
+        <td align="center">
+          <svg id="barcodePedido" class="barcode"></svg>
+        </td>
+        <td class="ncaixa" id="nCaixaTexto"></td>
+      </tr>
+      <tr>
+        <td colspan="2" style="font-size: 14px;">Nota fiscal:</td>
+      </tr>
+      <tr>
+        <td colspan="2" align="center">
+          <svg id="barcodeNFE" class="barcode"></svg>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <footer>Otimizado por Gabriel Morgenstern - 2025</footer>
+  <script>
+    let interromper = false;
+
+    const btnGerar = document.getElementById('gerarBtn');
+    const btnParar = document.getElementById('pararBtn');
+
+    btnGerar.addEventListener('click', gerarEtiquetas);
+    btnParar.addEventListener('click', () => {
+      interromper = true;
+      btnParar.style.display = 'none';
+      btnGerar.textContent = "Finalizando PDF...";
+    });
+
+    async function gerarEtiquetas() {
+      const cd = document.getElementById("cd").value;
+      const origem1 = document.getElementById("origem1").value;
+      const origem2 = document.getElementById("origem2").value;
+      const pedido = document.getElementById("pedido").value;
+      const nfe = document.getElementById("nfe").value;
+      const caixas = parseInt(document.getElementById("caixas").value);
+
+      if (!cd || !origem1 || !origem2 || !pedido || !nfe || !caixas || caixas < 1) {
+        alert("Preencha todos os campos corretamente.");
+        return;
+      }
+
+      btnGerar.disabled = true;
+      btnParar.style.display = 'inline-block';
+      interromper = false;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: [150, 100], compress: true });
+
+      for (let i = 1; i <= caixas; i++) {
+        if (interromper) break;
+
+        btnGerar.textContent = `Gerando etiqueta ${i}/${caixas}...`;
+
+        document.getElementById("cdTexto").innerHTML = cd;
+        document.getElementById("origemTexto").innerHTML = origem1 + "<br>" + origem2;
+        document.getElementById("nCaixaTexto").innerText = `${i}/${caixas}`;
+
+        document.getElementById("barcodePedido").innerHTML = "";
+        document.getElementById("barcodeNFE").innerHTML = "";
+
+        JsBarcode("#barcodePedido", pedido, { format: "CODE128", width: 1.5, height: 40, displayValue: true });
+        JsBarcode("#barcodeNFE", nfe, { format: "CODE128", width: 1.5, height: 40, displayValue: true });
+
+        await new Promise((resolve) => setTimeout(resolve, 250));
+
+        const canvas = await html2canvas(document.getElementById("etiqueta"), {
+          scale: 3,
+          backgroundColor: "#fff",
+        });
+        const imgData = canvas.toDataURL("image/png");
+
+        if (i > 1) doc.addPage();
+        doc.addImage(imgData, "PNG", 0, 0, 150, 100);
+      }
+
+      doc.save(`etiquetas-${pedido}.pdf`);
+      btnGerar.disabled = false;
+      btnGerar.textContent = "Gerar PDF de Etiquetas";
+      btnParar.style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>
